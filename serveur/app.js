@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
+import { compter, exporterCsv, lireCode, nettoyerNom, nomFichierCsv, nouveauCode, nouveauJeton, profilValide } from '../site/js/session.js';
 
 const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const SITE = path.join(RACINE, 'site');
@@ -56,15 +57,7 @@ const swaggerOptions = {
 const swaggerDocs = swaggerJsdoc(swaggerOptions);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
-// ESVPProfile enum equivalent
-const ESVPProfile = {
-    EXPLORER: 'EXPLORER',
-    SHOPPER: 'SHOPPER',
-    VACATIONER: 'VACATIONER',
-    PRISONER: 'PRISONER'
-};
-
-// ESVPSessionRepository equivalent
+// Sessions ESVP, gardées en mémoire. Les règles (codes, décompte, CSV) sont celles de la page.
 class ESVPSessionRepository {
     constructor() {
         this.sessions = new Map();
@@ -72,16 +65,12 @@ class ESVPSessionRepository {
     }
 
     createSession(name) {
-        const id = randomUUID();
-        const pinCode = this.generatePinCode();
-        const session = {
-            id,
-            name,
-            pinCode,
-            votes: {}
-        };
-        this.sessions.set(id, session);
-        this.sessionsByPinCode.set(pinCode, id);
+        let pinCode;
+        do pinCode = nouveauCode();
+        while (this.sessionsByPinCode.has(pinCode));
+        const session = { id: randomUUID(), name, pinCode, facilitatorKey: nouveauJeton(), votes: new Map() };
+        this.sessions.set(session.id, session);
+        this.sessionsByPinCode.set(pinCode, session.id);
         return session;
     }
 
@@ -90,43 +79,12 @@ class ESVPSessionRepository {
     }
 
     findSessionByPinCode(pinCode) {
-        const sessionId = this.sessionsByPinCode.get(pinCode);
-        if (!sessionId) return null;
-        return this.sessions.get(sessionId);
+        return this.findSessionById(this.sessionsByPinCode.get(pinCode));
     }
 
-    addVote(sessionId, userId, profile) {
-        const session = this.sessions.get(sessionId);
-        if (!session) return null;
-        session.votes[userId] = profile;
-        return session;
-    }
-
-    getSessionResults(id) {
-        const session = this.sessions.get(id);
-        if (!session) return null;
-
-        const results = {};
-        results[ESVPProfile.EXPLORER] = 0;
-        results[ESVPProfile.SHOPPER] = 0;
-        results[ESVPProfile.VACATIONER] = 0;
-        results[ESVPProfile.PRISONER] = 0;
-
-        Object.values(session.votes).forEach(profile => {
-            results[profile]++;
-        });
-
-        return results;
-    }
-
-    generatePinCode() {
-        let pinCode;
-        do {
-            const firstPart = Math.floor(Math.random() * 900) + 100;
-            const secondPart = Math.floor(Math.random() * 900) + 100;
-            pinCode = `${firstPart}-${secondPart}`;
-        } while (this.sessionsByPinCode.has(pinCode));
-        return pinCode;
+    deleteSession(session) {
+        this.sessions.delete(session.id);
+        this.sessionsByPinCode.delete(session.pinCode);
     }
 }
 
@@ -298,11 +256,27 @@ class MoodSessionRepository {
 const sessionRepository = new ESVPSessionRepository();
 const moodSessionRepository = new MoodSessionRepository();
 
+/** Seul l'animateur, qui a reçu la clé à la création, lit les résultats ou supprime la session. */
+function reserveAnimateur(req, res, next) {
+    const session = sessionRepository.findSessionById(req.params.id);
+    if (!session) return res.status(404).json({ error: 'Session not found' });
+    if (req.get('X-Facilitator-Key') !== session.facilitatorKey) {
+        return res.status(403).json({ error: 'Facilitator key required' });
+    }
+    req.session = session;
+    next();
+}
+
 // API Routes
 
 /**
  * @swagger
  * components:
+ *   securitySchemes:
+ *     FacilitatorKey:
+ *       type: apiKey
+ *       in: header
+ *       name: X-Facilitator-Key
  *   schemas:
  *     Session:
  *       type: object
@@ -320,6 +294,14 @@ const moodSessionRepository = new MoodSessionRepository();
  *         pinCode:
  *           type: string
  *           description: The unique pin code for joining the session
+ *     CreatedSession:
+ *       allOf:
+ *         - $ref: '#/components/schemas/Session'
+ *         - type: object
+ *           properties:
+ *             facilitatorKey:
+ *               type: string
+ *               description: Secret key, required to read the results or delete the session
  *     Vote:
  *       type: object
  *       required:
@@ -383,22 +365,18 @@ const moodSessionRepository = new MoodSessionRepository();
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Session'
+ *               $ref: '#/components/schemas/CreatedSession'
  *       400:
  *         description: Missing required fields
  */
 app.post('/api/sessions', (req, res) => {
-    const { name } = req.body;
+    const name = nettoyerNom(req.body.name);
     if (!name) {
         return res.status(400).json({ error: 'Session name is required' });
     }
 
-    const session = sessionRepository.createSession(name);
-    res.json({
-        id: session.id,
-        name: session.name,
-        pinCode: session.pinCode
-    });
+    const { id, pinCode, facilitatorKey } = sessionRepository.createSession(name);
+    res.json({ id, name, pinCode, facilitatorKey });
 });
 
 /**
@@ -444,7 +422,7 @@ app.post('/api/sessions/join', (req, res) => {
         return res.status(400).json({ error: 'Pin code is required' });
     }
 
-    const session = sessionRepository.findSessionByPinCode(pinCode);
+    const session = sessionRepository.findSessionByPinCode(lireCode(pinCode));
     if (!session) {
         return res.status(404).json({ error: 'Session not found' });
     }
@@ -524,14 +502,15 @@ app.post('/api/sessions/:id/votes', (req, res) => {
         return res.status(400).json({ error: 'Missing session ID' });
     }
 
-    if (!userId || !profile) {
-        return res.status(400).json({ error: 'User ID and profile are required' });
+    if (typeof userId !== 'string' || !userId || userId.length > 100 || !profilValide(profile)) {
+        return res.status(400).json({ error: 'User ID and a valid profile are required' });
     }
 
-    const session = sessionRepository.addVote(id, userId, profile);
+    const session = sessionRepository.findSessionById(id);
     if (!session) {
         return res.status(404).json({ error: 'Session not found' });
     }
+    session.votes.set(userId, profile);
 
     res.status(200).send();
 });
@@ -540,8 +519,10 @@ app.post('/api/sessions/:id/votes', (req, res) => {
  * @swagger
  * /api/sessions/{id}/results:
  *   get:
- *     summary: Get the results of an ESVP session
+ *     summary: Get the results of an ESVP session (facilitator only)
  *     tags: [ESVP]
+ *     security:
+ *       - FacilitatorKey: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -567,58 +548,49 @@ app.post('/api/sessions/:id/votes', (req, res) => {
  *             schema:
  *               type: string
  *               format: binary
- *       400:
- *         description: Missing session ID
+ *       403:
+ *         description: Missing or wrong facilitator key
  *       404:
  *         description: Session not found
  */
-app.get('/api/sessions/:id/results', (req, res) => {
-    const { id } = req.params;
-    const format = req.query.format || 'json';
+app.get('/api/sessions/:id/results', reserveAnimateur, (req, res) => {
+    const { id, name, votes } = req.session;
+    const results = compter(votes.values());
 
-    if (!id) {
-        return res.status(400).json({ error: 'Missing session ID' });
+    if (req.query.format === 'csv') {
+        res.type('text/csv').attachment(nomFichierCsv(name));
+        return res.send(exporterCsv({ nom: name, totaux: results }));
     }
 
-    const session = sessionRepository.findSessionById(id);
-    if (!session) {
-        return res.status(404).json({ error: 'Session not found' });
-    }
+    res.set('Cache-Control', 'no-store').json({ id, name, results });
+});
 
-    const results = sessionRepository.getSessionResults(id);
-    if (!results) {
-        return res.status(404).json({ error: 'Session not found' });
-    }
-
-    if (format === 'csv') {
-        // Calculate total participants
-        const totalParticipants = Object.values(results).reduce((sum, count) => sum + count, 0);
-
-        // Format current date as DD/MM/YYYY and time as HH:mm
-        const today = new Date();
-        const formattedDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
-        const formattedTime = `${String(today.getHours()).padStart(2, '0')}:${String(today.getMinutes()).padStart(2, '0')}`;
-
-        // Generate CSV content
-        let csvContent = 'Session Title,Date,Time,Total Participants\n';
-        csvContent += `${session.name},${formattedDate},${formattedTime},${totalParticipants}\n\n`;
-        csvContent += 'Profile,Count\n';
-        Object.entries(results).forEach(([profile, count]) => {
-            csvContent += `${profile},${count}\n`;
-        });
-
-        // Set headers for CSV download
-        res.setHeader('Content-Type', 'text/csv');
-        res.setHeader('Content-Disposition', `attachment; filename="esvp_session_${session.name.replace(/[^a-z0-9]/gi, '_')}_${formattedDate.replace(/\//g, '-')}_${formattedTime.replace(/:/g, '-')}.csv"`);
-        return res.send(csvContent);
-    }
-
-    // Default JSON response
-    res.json({
-        id: session.id,
-        name: session.name,
-        results
-    });
+/**
+ * @swagger
+ * /api/sessions/{id}:
+ *   delete:
+ *     summary: Delete an ESVP session and its votes (facilitator only)
+ *     tags: [ESVP]
+ *     security:
+ *       - FacilitatorKey: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         schema:
+ *           type: string
+ *         required: true
+ *         description: The session ID
+ *     responses:
+ *       204:
+ *         description: Session deleted
+ *       403:
+ *         description: Missing or wrong facilitator key
+ *       404:
+ *         description: Session not found
+ */
+app.delete('/api/sessions/:id', reserveAnimateur, (req, res) => {
+    sessionRepository.deleteSession(req.session);
+    res.status(204).end();
 });
 
 // Mood Swing API Routes
@@ -1003,7 +975,7 @@ app.get('/api/translations/:lang', (req, res) => {
 
 // Anciens écrans, servis jusqu'à la migration de chaque outil dans site/
 app.get(['/esvp-live', '/esvp-live.html'], (req, res) => {
-    res.sendFile(path.join(ANCIENS_ECRANS, 'esvp-live.html'));
+    res.redirect('/#/esvp');
 });
 
 app.get(['/mood-swing', '/mood-swing.html'], (req, res) => {

@@ -39,8 +39,8 @@ npm --version
 #### Option 1: Clone from Git (if your project is in a repository)
 
 ```bash
-git clone https://github.com/Njko/espv-live3.git
-cd espv-live3
+git clone https://github.com/Njko/esvp-live3.git
+cd esvp-live3
 ```
 
 #### Option 2: Transfer files to Raspberry Pi

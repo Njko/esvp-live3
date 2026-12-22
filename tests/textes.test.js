@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { TEXTES, changerLangue, choisirLangue, t } from "../site/js/i18n.js";
 import { vueAccueil } from "../site/js/accueil.js";
 
@@ -36,5 +37,13 @@ test("accueil : toutes les clés utilisées existent, dans les deux modes et les
       assert.doesNotMatch(html, />\s*(accueil|esvp|humeur|modes|savoir|pied)\.\w/, `${langue}, ${mode}`);
       assert.doesNotMatch(html, /undefined|\{\{/);
     }
+  }
+});
+
+test("écrans : chaque clé écrite en toutes lettres dans js/ existe", () => {
+  const dossier = new URL("../site/js/", import.meta.url);
+  const connues = new Set(cles(TEXTES.fr));
+  for (const f of readdirSync(dossier).filter((f) => f.endsWith(".js"))) {
+    for (const [, cle] of readFileSync(new URL(f, dossier), "utf8").matchAll(/\bt\("([\w.]+)"/g)) assert.ok(connues.has(cle), `${f} : ${cle}`);
   }
 });

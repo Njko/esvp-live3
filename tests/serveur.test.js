@@ -26,15 +26,17 @@ test("pageModeServeur : refuse une page sans la balise de mode", () => {
 });
 
 test("fichiers du site, anciens écrans et leurs textes : servis", async () => {
-  for (const chemin of ["/js/app.js", "/css/style.css", "/sw.js", "/esvp-live", "/mood-swing", "/i18n/i18n.js", "/api/translations/fr", "/api-docs/"]) {
+  for (const chemin of ["/js/app.js", "/css/style.css", "/sw.js", "/mood-swing", "/i18n/i18n.js", "/api/translations/fr", "/api-docs/"]) {
     assert.equal((await fetch(base + chemin)).status, 200, chemin);
   }
 });
 
 test("adresse inconnue ou ancienne : retour à l'accueil", async () => {
-  const reponse = await fetch(`${base}/home.html`, { redirect: "manual" });
-  assert.equal(reponse.status, 302);
-  assert.equal(reponse.headers.get("location"), "/");
+  for (const [chemin, arrivee] of [["/home.html", "/"], ["/esvp-live", "/#/esvp"], ["/esvp-live.html", "/#/esvp"]]) {
+    const reponse = await fetch(base + chemin, { redirect: "manual" });
+    assert.equal(reponse.status, 302, chemin);
+    assert.equal(reponse.headers.get("location"), arrivee);
+  }
 });
 
 test("documentation de l'API : les routes y sont, sans adresse d'hébergement fixe", async () => {
@@ -44,20 +46,49 @@ test("documentation de l'API : les routes y sont, sans adresse d'hébergement fi
   assert.doesNotMatch(script, /nicolaslinard\.dev/);
 });
 
-for (const [outil, racine, vote, lire] of [
-  ["ESVP Live", "/api/sessions", { profile: "EXPLORER" }, (r) => r.results.EXPLORER],
-  ["Mood Swing", "/api/mood-swing/sessions", { level: 7 }, (r) => r.current.results[7]],
-]) {
-  test(`${outil} : créer, rejoindre, voter, revoter, lire les résultats`, async () => {
-    const session = await (await poster(racine, { name: "Atelier" })).json();
-    const rejointe = await (await poster(`${racine}/join`, { pinCode: session.pinCode })).json();
-    assert.deepEqual(rejointe, { id: session.id, name: "Atelier" });
-    for (const userId of ["a", "b", "a"]) {
-      assert.equal((await poster(`${racine}/${session.id}/votes`, { userId, ...vote })).status, 200);
-    }
-    assert.equal(lire(await (await fetch(`${base}${racine}/${session.id}/results`)).json()), 2);
-    const csv = await fetch(`${base}${racine}/${session.id}/results?format=csv`);
-    assert.match(csv.headers.get("content-type"), /text\/csv/);
-    assert.equal((await poster(`${racine}/join`, { pinCode: "000-000" })).status, 404);
-  });
-}
+const creer = async () => (await poster("/api/sessions", { name: "Atelier" })).json();
+const avecCle = (cle, options = {}) => ({ ...options, headers: { "X-Facilitator-Key": cle } });
+
+test("ESVP Live : créer, rejoindre (code saisi à la main), voter, revoter, lire les résultats", async () => {
+  const session = await creer();
+  const saisie = `${session.pinCode.slice(0, 3)} ${session.pinCode.slice(3)}`.toLowerCase();
+  assert.deepEqual(await (await poster("/api/sessions/join", { pinCode: saisie })).json(), { id: session.id, name: "Atelier" });
+  for (const userId of ["a", "b", "a"]) {
+    assert.equal((await poster(`/api/sessions/${session.id}/votes`, { userId, profile: "EXPLORER" })).status, 200);
+  }
+  const resultats = `${base}/api/sessions/${session.id}/results`;
+  assert.equal((await (await fetch(resultats, avecCle(session.facilitatorKey))).json()).results.EXPLORER, 2);
+  assert.match((await fetch(`${resultats}?format=csv`, avecCle(session.facilitatorKey))).headers.get("content-type"), /text\/csv/);
+  assert.equal((await poster("/api/sessions/join", { pinCode: "ZZZZZZ" })).status, 404);
+});
+
+test("ESVP Live : résultats et suppression réservés à l'animateur", async () => {
+  const session = await creer();
+  const url = `${base}/api/sessions/${session.id}`;
+  for (const options of [{}, avecCle("mauvaise")]) {
+    assert.equal((await fetch(`${url}/results`, options)).status, 403);
+    assert.equal((await fetch(`${url}/results?format=csv`, options)).status, 403);
+    assert.equal((await fetch(url, { ...options, method: "DELETE" })).status, 403);
+  }
+  assert.equal((await fetch(url, avecCle(session.facilitatorKey, { method: "DELETE" }))).status, 204);
+  assert.equal((await fetch(`${url}/results`, avecCle(session.facilitatorKey))).status, 404);
+  assert.equal((await poster("/api/sessions/join", { pinCode: session.pinCode })).status, 404);
+});
+
+test("ESVP Live : un profil inventé est refusé", async () => {
+  const session = await creer();
+  assert.equal((await poster(`/api/sessions/${session.id}/votes`, { userId: "a", profile: "PIRATE" })).status, 400);
+});
+
+test("Mood Swing : créer, rejoindre, voter, revoter, lire les résultats", async () => {
+  const racine = "/api/mood-swing/sessions";
+  const session = await (await poster(racine, { name: "Atelier" })).json();
+  assert.deepEqual(await (await poster(`${racine}/join`, { pinCode: session.pinCode })).json(), { id: session.id, name: "Atelier" });
+  for (const userId of ["a", "b", "a"]) {
+    assert.equal((await poster(`${racine}/${session.id}/votes`, { userId, level: 7 })).status, 200);
+  }
+  const resultats = `${base}${racine}/${session.id}/results`;
+  assert.equal((await (await fetch(resultats)).json()).current.results[7], 2);
+  assert.match((await fetch(`${resultats}?format=csv`)).headers.get("content-type"), /text\/csv/);
+  assert.equal((await poster(`${racine}/join`, { pinCode: "000-000" })).status, 404);
+});

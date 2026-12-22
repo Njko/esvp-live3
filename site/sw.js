@@ -1,7 +1,7 @@
 // Service worker : détecte les nouvelles versions du site et garde ses fichiers en cache (secours sans réseau).
 // Incrémenter VERSION à chaque mise en ligne qui modifie un fichier du site : c'est ce changement
 // d'octets dans sw.js qui fait apparaître le bandeau « nouvelle version » sur les pages ouvertes.
-const VERSION = "v1";
+const VERSION = "v2";
 // Les sites de njko.github.io partagent la même origine, donc les mêmes caches (prono-party y a les
 // siens) : celui-ci est préfixé, et seuls ses propres anciens caches sont supprimés.
 const PREFIXE = "esvp-live-";
@@ -11,12 +11,24 @@ const ASSETS = [
   "./",
   "css/style.css",
   "js/accueil.js",
+  "js/animation.js",
   "js/app.js",
+  "js/creation.js",
   "js/i18n.js",
+  "js/liaison-p2p.js",
+  "js/liaison-serveur.js",
   "js/maj.js",
   "js/mode.js",
+  "js/outils-ecran.js",
+  "js/relais.js",
+  "js/session.js",
+  "js/stockage.js",
   "js/textes/en.js",
   "js/textes/fr.js",
+  "js/turn.js",
+  "js/vote.js",
+  "vendor/qrcode.min.js",
+  "vendor/trystero.min.js",
   "manifest.webmanifest",
   "icons/logo.svg",
   "icons/apple-touch-icon.png",

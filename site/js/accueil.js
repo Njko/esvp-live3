@@ -1,17 +1,18 @@
 // Écran d'accueil : les deux outils, la comparaison des deux modes et ce qu'il faut savoir avant de commencer.
 
 import { t } from "./i18n.js";
+import { brancherRejoindre, formulaireRejoindre } from "./creation.js";
 import { PARTICIPANTS_MAX_P2P } from "./mode.js";
+import { PROFILS } from "./session.js";
 
-const DEPOT = "https://github.com/Njko/espv-live3";
-export const PROFILS = ["EXPLORER", "SHOPPER", "VACATIONER", "PRISONER"];
+const DEPOT = "https://github.com/Njko/esvp-live3";
 const NIVEAUX = Array.from({ length: 10 }, (_, i) => i + 1);
 const CRITERES = ["usage", "taille", "votes", "page", "reseau"];
 
 // Adresse de chaque outil selon le mode ; absente tant que l'outil n'y est pas disponible.
 const OUTILS = {
-  p2p: {},
-  serveur: { esvp: "esvp-live", humeur: "mood-swing" },
+  p2p: { esvp: "#/esvp" },
+  serveur: { esvp: "#/esvp", humeur: "mood-swing" },
 };
 
 const acces = (mode, outil) =>
@@ -38,6 +39,7 @@ export function vueAccueil(mode) {
     <section class="ouverture">
       <h1>${t("accueil.titre")}</h1>
       <p>${t("accueil.intro")}</p>
+      ${formulaireRejoindre()}
     </section>
 
     <section class="outil" aria-labelledby="titre-esvp">
@@ -81,4 +83,9 @@ export function vueAccueil(mode) {
       <a href="${DEPOT}">${t("pied.code")}</a>
       ${mode === "serveur" ? `<a href="api-docs/">${t("pied.api")}</a>` : ""}
     </footer>`;
+}
+
+export function ecranAccueil(racine, { mode }) {
+  racine.innerHTML = vueAccueil(mode);
+  brancherRejoindre(racine);
 }

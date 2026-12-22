@@ -17,7 +17,9 @@ Two anonymous votes for workshops and retrospectives, in French and English:
 
 Both modes share the same site (`site/`). The page reads its mode from the `esvp-mode` meta tag: `p2p` in the static files, `serveur` when an instance serves it.
 
-**Migration status:** the home page is available in both modes. ESVP Live and Mood Swing currently work in server mode only, with their original screens. The peer-to-peer mode comes next.
+In both modes, only the facilitator sees the results, as totals. Participants are told when their vote was counted. A session can only be run from the browser where it was created.
+
+**Migration status:** ESVP Live works in both modes. Mood Swing currently works in server mode only, with its original screen.
 
 ## Run your own server
 
@@ -32,7 +34,7 @@ Set `HTTP_PORT` and `HTTPS_PORT` to change the ports. HTTPS starts on port 8443 
 
 See [RASPBERRY_PI_DEPLOYMENT.md](RASPBERRY_PI_DEPLOYMENT.md) for a complete Raspberry Pi installation. Sessions are kept in memory only: restarting the server erases them.
 
-The API documentation is served at `/api-docs`.
+The API documentation is served at `/api-docs`. Creating an ESVP Live session returns a `facilitatorKey`: send it in the `X-Facilitator-Key` header to read the results or delete the session.
 
 ## Development
 
