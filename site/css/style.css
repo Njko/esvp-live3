@@ -1,0 +1,152 @@
+/* Couleurs des quatre profils ESVP : elles portent l'identité du site et resteront celles des votes. */
+:root {
+  color-scheme: light;
+  --encre: #191c3a;
+  --doux: #555a78;
+  --papier: #ffffff;
+  --voile: #eef0f8;
+  --explorer: #2456d6;
+  --shopper: #0f7a4f;
+  --vacationer: #ffc52e;
+  --prisoner: #c8321f;
+  --marge: clamp(1rem, 4vw, 3.5rem);
+  --large: 76rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--encre);
+  font: 1.0625rem/1.55 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Ubuntu, "Noto Sans", sans-serif;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2 { line-height: 1.05; letter-spacing: -0.025em; font-weight: 800; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 7vw, 5rem); max-width: 15ch; }
+h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); }
+h3 { font-size: 1.125rem; }
+a { color: var(--explorer); text-underline-offset: 0.2em; }
+
+:focus-visible { outline: 3px solid var(--explorer); outline-offset: 3px; }
+main:focus { outline: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* En-tête et bandeau de mise à jour */
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--large);
+  margin: 0 auto;
+  padding: 1rem var(--marge);
+}
+.marque { display: flex; align-items: center; gap: 0.65rem; color: inherit; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.langues { display: flex; flex: none; }
+.langues button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--doux);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.langues [aria-pressed="true"] { color: var(--encre); box-shadow: inset 0 -3px var(--encre); }
+
+.maj { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.5rem; padding: 0.75rem var(--marge); background: var(--vacationer); }
+.maj[hidden] { display: none; }
+.maj-actions { display: flex; gap: 0.5rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.35rem;
+  border: 2px solid var(--encre);
+  border-radius: 0.4rem;
+  background: var(--encre);
+  color: var(--papier);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: var(--explorer); border-color: var(--explorer); }
+.btn-discret { background: transparent; color: var(--encre); }
+.btn-discret:hover { background: var(--papier); border-color: var(--encre); }
+
+/* Accueil */
+main > section { max-width: var(--large); margin: 0 auto; padding: 0 var(--marge); }
+
+main > .ouverture { padding-block: clamp(1.5rem, 5vw, 4rem) clamp(2.5rem, 6vw, 4.5rem); }
+.ouverture p { max-width: 38rem; margin-top: 1.25rem; font-size: 1.25rem; color: var(--doux); }
+
+main > .outil { display: grid; gap: 1.75rem; margin-bottom: clamp(3rem, 8vw, 6rem); }
+.outil-texte > * + * { margin-top: 1rem; }
+.outil-texte .btn { margin-top: 1.5rem; }
+.bientot { padding-left: 0.9rem; border-left: 4px solid var(--vacationer); color: var(--doux); }
+
+/* Les quatre profils : des bandes pleines, comme quatre camps dans la salle */
+.profils { display: grid; padding: 0; list-style: none; color: #fff; }
+.profil { display: grid; align-content: center; gap: 0.15rem; min-height: 6rem; padding: 1rem 1.5rem; }
+.profil strong { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; letter-spacing: -0.02em; }
+.profil-explorer { background: var(--explorer); }
+.profil-shopper { background: var(--shopper); }
+.profil-vacationer { background: var(--vacationer); color: var(--encre); }
+.profil-prisoner { background: var(--prisoner); }
+
+/* L'échelle d'humeur : dix marches */
+.echelle { display: grid; grid-template-columns: repeat(10, 1fr); align-items: end; gap: 3px; height: 15rem; padding: 0; list-style: none; }
+.echelle li { display: flex; align-items: flex-start; justify-content: center; height: calc(var(--n) * 10%); padding-top: 0.15rem; background: var(--c); color: var(--encre); font-weight: 800; }
+.echelle li:nth-child(1) { --n: 1.4; --c: #ff8a73; }
+.echelle li:nth-child(2) { --n: 2.2; --c: #ff9a6b; }
+.echelle li:nth-child(3) { --n: 3.1; --c: #ffaa5e; }
+.echelle li:nth-child(4) { --n: 4; --c: #ffb94c; }
+.echelle li:nth-child(5) { --n: 5; --c: #ffc52e; }
+.echelle li:nth-child(6) { --n: 6; --c: #e6cb43; }
+.echelle li:nth-child(7) { --n: 7; --c: #c5cd58; }
+.echelle li:nth-child(8) { --n: 8; --c: #9fcc6d; }
+.echelle li:nth-child(9) { --n: 9; --c: #76c980; }
+.echelle li:nth-child(10) { --n: 10; --c: #4cc38f; }
+.bornes { display: flex; justify-content: space-between; margin-top: 0.6rem; color: var(--doux); }
+
+/* Comparaison des deux modes */
+.modes > * + * { margin-top: 1.5rem; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+th, td { padding: 0.85rem 0.9rem; border-bottom: 1px solid #cdd1e2; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
+thead th { border-bottom: 2px solid var(--encre); font-size: 1.125rem; line-height: 1.3; }
+tbody th { padding-left: 0; font-weight: 600; color: var(--doux); }
+.ici { background: var(--voile); }
+.repere { display: block; width: fit-content; margin-top: 0.35rem; padding: 0.05rem 0.5rem; background: var(--vacationer); font-size: 0.875rem; }
+
+main > .savoir { margin-top: clamp(3rem, 8vw, 6rem); }
+.savoir-points { display: grid; gap: 1.75rem; margin-top: 1.5rem; }
+.savoir-points p { max-width: 36rem; margin-top: 0.4rem; color: var(--doux); }
+
+.pied { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; max-width: var(--large); margin: clamp(3rem, 8vw, 6rem) auto 0; padding: 1.5rem var(--marge) 2.5rem; }
+
+@media (max-width: 34rem) {
+  table { font-size: 0.9375rem; }
+  thead th { font-size: 1rem; }
+  th, td { padding: 0.7rem 0.55rem; }
+}
+
+@media (min-width: 56rem) {
+  main > .outil { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4rem; align-items: center; }
+  .profils { grid-template-columns: 1fr 1fr; }
+  .profil { min-height: 10.5rem; padding: 1.5rem 1.75rem; align-content: end; }
+  .savoir-points { grid-template-columns: 1fr 1fr; gap: 4rem; }
+  thead th:first-child { width: 22%; }
+}
