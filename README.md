@@ -1,72 +1,44 @@
-# ESVP Live 3
+# ESVP Live & Mood Swing
 
-This project is an ESVP (Explorer, Shopper, Vacationer, Prisoner) voting application implemented with Node.js and Express.
+Two anonymous votes for workshops and retrospectives, in French and English:
 
-## Features
+- **ESVP Live**: at the start of a workshop, each participant says whether they feel like an Explorer, a Shopper, a Vacationer or a Prisoner.
+- **Mood Swing**: during the workshop, each participant rates their mood from 1 to 10, and the facilitator watches it change.
 
-Here's a list of features included in this project:
+## Two ways to use it
 
-| Feature                | Description                                                                        |
-| -----------------------|------------------------------------------------------------------------------------ |
-| Express.js             | Fast, unopinionated, minimalist web framework for Node.js                          |
-| RESTful API            | API endpoints for creating sessions, joining sessions, voting, and viewing results |
-| Static File Serving    | Serves the frontend HTML, CSS, and JavaScript files                                |
-| In-memory Repository   | Stores session data in memory using JavaScript Maps                                |
-| HTTPS Support          | Secure communication with SSL/TLS encryption                                       |
+| | Nothing to install (peer-to-peer) | On your own server |
+| --- | --- | --- |
+| Best for | A demo or a small workshop | A large group or a convention |
+| Participants | 40 at most | No set limit |
+| Where votes go | The facilitator's browser | The server's memory, until it restarts |
+| Facilitator's page | Must stay open during the whole workshop | Can go to sleep, votes still arrive |
+| Network | Direct link between devices, sometimes blocked by a company firewall | Ordinary website |
 
-## API Endpoints
+Both modes share the same site (`site/`). The page reads its mode from the `esvp-mode` meta tag: `p2p` in the static files, `serveur` when an instance serves it.
 
-| Endpoint                      | Method | Description                                |
-| ------------------------------|--------|--------------------------------------------|
-| `/api/sessions`               | POST   | Create a new session                       |
-| `/api/sessions/join`          | POST   | Join a session with a pin code             |
-| `/api/sessions/{id}/votes`    | POST   | Vote in a session                          |
-| `/api/sessions/{id}/results`  | GET    | Get session results                        |
-| `/json/kotlinx-serialization` | GET    | Simple endpoint that returns {"hello": "world"} |
+**Migration status:** the home page is available in both modes. ESVP Live and Mood Swing currently work in server mode only, with their original screens. The peer-to-peer mode comes next.
 
-## Building & Running
+## Run your own server
 
-### Using Gradle
+You need Node.js 20 or later.
 
-To build or run the project using Gradle, use one of the following tasks:
-
-| Task                | Description                      |
-| --------------------|----------------------------------|
-| `./gradlew build`   | Install Node.js dependencies     |
-| `./gradlew run`     | Start the Node.js server         |
-| `./gradlew clean`   | Clean the project                |
-
-### Using npm directly
-
-You can also use npm commands directly:
-
-| Command                      | Description                                |
-| -----------------------------|------------------------------------------|
-| `npm install`                | Install dependencies                       |
-| `npm start`                  | Start the server                           |
-| `npm run generate-self-signed-cert` | Generate self-signed SSL certificates for HTTPS |
-
-If the server starts successfully, you'll see output similar to:
-
-```
-HTTP server is running on port 8080 and accessible from all interfaces
-HTTPS server is running on port 8443 and accessible from all interfaces
+```bash
+npm install
+npm start    # http://localhost:8080
 ```
 
-Or if SSL certificates are not found:
+Set `HTTP_PORT` and `HTTPS_PORT` to change the ports. HTTPS starts on port 8443 when `ssl/private-key.pem` and `ssl/certificate.pem` exist; `npm run generate-self-signed-cert` creates a self-signed pair.
 
+See [RASPBERRY_PI_DEPLOYMENT.md](RASPBERRY_PI_DEPLOYMENT.md) for a complete Raspberry Pi installation. Sessions are kept in memory only: restarting the server erases them.
+
+The API documentation is served at `/api-docs`.
+
+## Development
+
+```bash
+npm test        # automated tests
+npm run site    # static site only, in peer-to-peer mode: http://localhost:8000
 ```
-HTTP server is running on port 8080 and accessible from all interfaces
-SSL certificates not found. HTTPS server will not start.
-See documentation for instructions on generating SSL certificates.
-HTTPS server not started due to missing SSL certificates
-```
 
-See the [RASPBERRY_PI_DEPLOYMENT.md](RASPBERRY_PI_DEPLOYMENT.md) file for detailed instructions on setting up HTTPS with proper SSL certificates.
-
-## Technologies Used
-
-- Node.js
-- Express.js
-- UUID for generating unique identifiers
-- HTTPS/SSL for secure communication
+`main` is published to GitHub Pages by `.github/workflows/site.yml` once the tests pass. Working notes for contributors and coding agents are in [AGENTS.md](AGENTS.md) (in French).

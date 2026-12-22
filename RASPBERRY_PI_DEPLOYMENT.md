@@ -23,7 +23,7 @@ sudo apt upgrade -y
 Install Node.js and npm on your Raspberry Pi:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
@@ -39,8 +39,8 @@ npm --version
 #### Option 1: Clone from Git (if your project is in a repository)
 
 ```bash
-git clone [your-repository-url]
-cd [repository-folder]
+git clone https://github.com/Njko/espv-live3.git
+cd espv-live3
 ```
 
 #### Option 2: Transfer files to Raspberry Pi
@@ -65,25 +65,13 @@ npm install
 
 ## Configuration for Public Access
 
-### 1. Configure the Application to Listen on All Interfaces
+### 1. Choose the Ports
 
-By default, the application listens on port 8080. Make sure it's configured to listen on all network interfaces (0.0.0.0) instead of just localhost.
-
-Check the server.js file and ensure the listen command is configured correctly:
-
-```javascript
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server is running on port ${PORT}`);
-});
-```
-
-If you need to modify the server.js file, you can use nano:
+`server.js` listens on port 8080 on all network interfaces (0.0.0.0), so nothing needs changing. To use other ports, set the `HTTP_PORT` and `HTTPS_PORT` environment variables:
 
 ```bash
-nano server.js
+HTTP_PORT=3000 npm start
 ```
-
-Find the line with `app.listen` and update it as shown above. Save with Ctrl+O and exit with Ctrl+X.
 
 ### 2. Configure Port Forwarding on Your Router
 
