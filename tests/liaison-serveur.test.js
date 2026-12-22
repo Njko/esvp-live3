@@ -23,7 +23,7 @@ const attendre = async (condition) => {
 const telephone = (code, profil = { jeton: nouveauJeton() }) => ({ profil, ...participer({ code, profil, sauver() {}, fetch: appel, renvoi: 10 }) });
 
 test("session complète : voter, changer d'avis, recharger, supprimer", async (t) => {
-  const session = await creerSession("Atelier", appel);
+  const session = await creerSession("Atelier", "esvp", appel);
   const animateur = animer({ session, fetch: appel, intervalle: 10 });
   const [un, deux] = [telephone(session.code), telephone(session.code)];
   t.after(() => [animateur, un, deux].forEach((l) => l.fermer()));
@@ -47,7 +47,7 @@ test("session complète : voter, changer d'avis, recharger, supprimer", async (t
 });
 
 test("coupure : le vote part au retour du réseau, l'animateur est prévenu", async (t) => {
-  const session = await creerSession("Atelier", appel);
+  const session = await creerSession("Atelier", "esvp", appel);
   const animateur = animer({ session, fetch: appel, intervalle: 10 });
   const tel = telephone(session.code);
   t.after(() => {
@@ -69,10 +69,25 @@ test("code inconnu", async (t) => {
 });
 
 test("plus de 40 participants : tous acceptés", async (t) => {
-  const session = await creerSession("Convention", appel);
+  const session = await creerSession("Convention", "esvp", appel);
   const tels = Array.from({ length: 60 }, () => telephone(session.code));
   const animateur = animer({ session, fetch: appel, intervalle: 10 });
   t.after(() => [animateur, ...tels].forEach((l) => l.fermer()));
   tels.forEach((tel) => tel.voter("EXPLORER"));
   await attendre(() => animateur.resultats().EXPLORER === 60);
+});
+
+test("Mood Swing : outil trouvé d'après le code, historique reçu par morceaux sans doublon", async (t) => {
+  const session = await creerSession("Atelier", "humeur", appel);
+  const animateur = animer({ session, fetch: appel, intervalle: 10 });
+  const tel = telephone(session.code);
+  t.after(() => [animateur, tel].forEach((l) => l.fermer()));
+  await attendre(() => tel.statut() === "relie");
+  assert.equal(tel.profil.outil, "humeur");
+  for (const niveau of [2, 9, 6]) {
+    tel.voter(niveau);
+    await attendre(() => animateur.resultats()[niveau] === 1);
+  }
+  assert.deepEqual(animateur.historique().map((h) => Object.keys(h.totaux).find((n) => h.totaux[n])), ["2", "9", "6"]);
+  assert.ok(Math.abs(animateur.historique()[0].t - Date.now()) < 60000);
 });

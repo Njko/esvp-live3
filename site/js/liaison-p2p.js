@@ -13,7 +13,7 @@
 
 import { PARTICIPANTS_MAX_P2P } from "./mode.js";
 import { RELAIS } from "./relais.js";
-import { compter, jetonValide, nettoyerNom, noterVote, nouveauJeton, profilValide } from "./session.js";
+import { choixValide, compter, jetonValide, lireOutil, nettoyerNom, noterVote, nouveauJeton } from "./session.js";
 import { serveursTurn } from "./turn.js";
 
 const APP_ID = "njko.github.io/esvp-live";
@@ -34,14 +34,19 @@ export async function rejoindreTrystero(code) {
 const idPair = (pair) => (typeof pair === "string" ? pair : pair?.peerId);
 const envoyer = (action, donnees, cible) => Promise.resolve(action.send(donnees, { target: cible })).catch(() => {});
 
-/** Session telle que l'animateur l'enregistre : un participant = { jeton, salle, vote? }. */
-export const nouvelleSession = (code, nom) => ({ code, nom, hote: nouveauJeton(), participants: [] });
+/**
+ * Session telle que l'animateur l'enregistre : un participant = { jeton, salle, vote? } ; historique = les
+ * changements de Mood Swing (humeur.js).
+ */
+export const nouvelleSession = (code, nom, outil) => ({ code, nom, outil, hote: nouveauJeton(), participants: [], historique: [] });
 
 /** Côté animateur : tient la session et enregistre chaque vote (sauver) avant de l'accuser. */
-export function animer({ rejoindre, session, sauver, surChange = () => {}, max = PARTICIPANTS_MAX_P2P }) {
+export function animer({ rejoindre, session, sauver, surChange = () => {}, max = PARTICIPANTS_MAX_P2P, maintenant = Date.now }) {
   const salles = new Map(); // nom de la salle → { room, etat, pairs }
   let ferme = false;
-  const infos = () => ({ hote: session.hote, nom: session.nom });
+  const outil = lireOutil(session.outil);
+  const infos = () => ({ hote: session.hote, nom: session.nom, outil });
+  const resultats = () => compter(session.participants.map((p) => p.vote), outil);
 
   const accueil = rejoindre("accueil");
   const invitation = accueil.makeAction("invitation");
@@ -83,9 +88,10 @@ export function animer({ rejoindre, session, sauver, surChange = () => {}, max =
       surChange();
     });
     vote.onMessage((data, expediteur) => {
-      if (ferme || !profilValide(data?.choix)) return;
+      if (ferme || !choixValide(outil, data?.choix)) return;
       if (participant.vote !== data.choix) {
         participant.vote = data.choix;
+        if (outil === "humeur") session.historique.push({ t: maintenant(), totaux: resultats() });
         sauver();
       }
       envoyer(recu, { n: data.n }, idPair(expediteur));
@@ -103,7 +109,8 @@ export function animer({ rejoindre, session, sauver, surChange = () => {}, max =
   }
 
   return {
-    resultats: () => compter(session.participants.map((p) => p.vote)),
+    resultats,
+    historique: () => session.historique ?? [],
     /** Participants dont le téléphone est relié en ce moment. */
     relies: () => [...salles.values()].filter((s) => s.pairs.size).length,
     statut: () => "ok",
@@ -119,7 +126,7 @@ export function animer({ rejoindre, session, sauver, surChange = () => {}, max =
 }
 
 /**
- * Côté participant. profil : { jeton, hote?, nom?, salle?, envoye?, recu?, recuA? }, enregistré par sauver().
+ * Côté participant. profil : { jeton, hote?, nom?, outil?, salle?, envoye?, recu?, recuA? }, enregistré par sauver().
  * statut() : « recherche », « relie », « absent » (animateur injoignable), « plein » ou « finie ».
  */
 export function participer({ rejoindre, profil, sauver, surChange = () => {}, renvoi = RENVOI_MS, maintenant = Date.now }) {
@@ -155,6 +162,7 @@ export function participer({ rejoindre, profil, sauver, surChange = () => {}, re
       if (ferme || room !== accueil || !estHote(data)) return;
       profil.hote = data.hote;
       profil.nom = nettoyerNom(data.nom);
+      profil.outil = lireOutil(data.outil);
       sauver();
       envoyer(bonjour, { jeton: profil.jeton }, idPair(expediteur));
     });
@@ -186,6 +194,7 @@ export function participer({ rejoindre, profil, sauver, surChange = () => {}, re
         return changer("finie");
       }
       profil.nom = nettoyerNom(data.nom);
+      profil.outil = lireOutil(data.outil);
       sauver();
       pairHote = idPair(expediteur);
       changer("relie");

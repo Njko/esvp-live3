@@ -8,10 +8,11 @@ export default {
   accueil: {
     titre: "Dans quel état d’esprit est votre groupe ?",
     intro: "Deux votes anonymes pour vos ateliers et vos rétrospectives. Les participants répondent sur leur téléphone, vous voyez le résultat du groupe.",
-    bientot: "Pas encore disponible sur ce site. La migration est en cours.",
   },
   esvp: {
     nom: "ESVP Live",
+    question: "Quel profil vous ressemble aujourd’hui ?",
+    choisir: "Touchez un profil pour voter. Vous pourrez changer d’avis.",
     moment: "En début d’atelier",
     description: "À lancer en début d’atelier. Chacun choisit le profil qui lui ressemble aujourd’hui, et vous adaptez votre animation.",
     ouvrir: "Ouvrir ESVP Live",
@@ -23,6 +24,14 @@ export default {
   },
   humeur: {
     nom: "Mood Swing",
+    question: "Quelle est votre humeur en ce moment ?",
+    choisir: "Touchez une note de 1 à 10. Revotez dès que votre humeur change.",
+    moyenne: "Moyenne du groupe",
+    repartition: "Répartition des votes",
+    niveau: "Note {{n}}",
+    evolution: "Évolution de la moyenne",
+    courbeLue: "Moyenne de {{debut}} à {{heure}}, {{fin}} maintenant",
+    sansCourbe: "La courbe commencera au premier vote.",
     moment: "Pendant l’atelier",
     description: "À garder ouvert pendant l’atelier. Chacun note son humeur de 1 à 10 et peut changer d’avis : vous voyez l’énergie monter ou baisser.",
     ouvrir: "Ouvrir Mood Swing",
@@ -32,7 +41,7 @@ export default {
   },
   rejoindre: {
     titre: "Rejoindre une session",
-    code: "Code de la session ESVP Live",
+    code: "Code de la session",
     bouton: "Rejoindre",
     erreur: "Ce code n’est pas valide. Il contient 6 lettres ou chiffres, par exemple K7PX4M.",
   },
@@ -54,7 +63,6 @@ export default {
   animation: {
     absente: "Cette session n’est pas sur cet appareil",
     absenteAide: "Une session s’anime seulement depuis le navigateur où elle a été créée.",
-    retour: "Créer une session",
     dejaOuverte: "Session déjà ouverte dans un autre onglet",
     dejaOuverteAide: "Continuez dans l’autre onglet. Si vous le fermez, la session s’affichera ici.",
     rejoindre: "Pour participer",
@@ -84,8 +92,6 @@ export default {
   },
   vote: {
     choix: "Votre vote",
-    question: "Quel profil vous ressemble aujourd’hui ?",
-    choisir: "Touchez un profil pour voter. Vous pourrez changer d’avis.",
     envoi: "Envoi de votre vote…",
     recu: "Vote pris en compte à {{heure}}",
     attente: "L’animateur n’est pas joignable. Gardez cette page ouverte, votre vote partira dès son retour.",
@@ -108,7 +114,7 @@ export default {
     echecTitre: "La connexion n’a pas pu démarrer",
     echecTexte: "Vérifiez votre connexion, puis rechargez la page.",
   },
-  csv: { nom: "Session", date: "Date", heure: "Heure", participants: "Nombre de votes", profil: "Profil", votes: "Votes" },
+  csv: { niveau: "Note", moyenne: "Moyenne", instant: "Relevé", nombre: "Nombre de votes", nom: "Session", date: "Date", heure: "Heure", participants: "Nombre de votes", profil: "Profil", votes: "Votes" },
   modes: {
     titre: "Deux façons de l’utiliser",
     critere: "Critère",

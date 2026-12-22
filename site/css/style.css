@@ -48,7 +48,6 @@ main > .ouverture { padding-block: var(--space-8) var(--space-2); }
 .outil { display: flex; flex-direction: column; gap: var(--space-6); }
 .outil .plaque-tete { margin-bottom: 0; }
 .outil-pied { margin-top: auto; padding-top: var(--space-4); border-top: var(--stroke-hair) solid var(--line); }
-.bientot { color: var(--ink-muted); }
 
 /* Fiche technique : libellé, points de conduite, valeur */
 .fiche { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
@@ -166,6 +165,28 @@ dialog::backdrop { background: rgb(17 15 12 / 80%); }
 dialog p { margin-top: var(--space-3); }
 dialog .actions { margin-top: var(--space-6); }
 
+/* Animateur, Mood Swing */
+.resultats h3 { margin-top: var(--space-6); }
+.humeur-resultats { display: grid; gap: var(--space-6) var(--space-12); }
+.humeur-resultats h3 { margin-top: 0; }
+.humeur-moyenne { display: grid; justify-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.humeur-moyenne .jauge { width: min(100%, 14rem); }
+.colonnes { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--space-1) var(--space-2); margin-top: var(--space-3); padding: 0; list-style: none; }
+.colonnes li { display: grid; justify-items: center; gap: var(--space-1); }
+.colonnes .nombre { font-size: 22px; line-height: 28px; }
+.tube { position: relative; width: 100%; height: 8rem; overflow: hidden; }
+.tube::before { content: ""; position: absolute; inset: 0; transform: scaleY(var(--part, 0)); transform-origin: bottom; background: var(--cuivre); transition: transform 160ms ease-out; }
+.humeur-resultats .bornes { width: auto; margin-top: var(--space-2); }
+.zone-courbe { margin-top: var(--space-3); min-height: 50px; padding: 12px; }
+.courbe { display: block; width: 100%; height: auto; }
+.courbe-repere { stroke: var(--line); stroke-width: 1; }
+.courbe-trace { fill: none; stroke: var(--cuivre); stroke-width: 3; stroke-linejoin: round; }
+.courbe-point { fill: var(--cuivre); }
+.courbe text { fill: var(--ink-muted); font: 500 13px var(--font-mono); dominant-baseline: central; }
+.courbe .courbe-niveau { text-anchor: end; }
+.courbe .courbe-heure { text-anchor: middle; }
+.courbe .courbe-valeur { fill: var(--ink); font-size: 15px; }
+
 /* Participant */
 main > .vote { max-width: 46rem; padding-block: var(--space-2) var(--space-8); }
 .vote h1 { font-size: clamp(32px, 8vw, 48px); line-height: 1; }
@@ -184,6 +205,11 @@ main > .vote { max-width: 46rem; padding-block: var(--space-2) var(--space-8); }
 .choix [aria-pressed="false"] .etiquette { display: none; }
 .choix [aria-pressed="true"] { --rivet: radial-gradient(circle, var(--laiton) 3.5px, transparent 4px); border-color: var(--laiton); background-color: var(--laiton-soft); }
 .choix [aria-pressed="true"] .phrase { color: var(--ink); }
+.humeur-vote { display: grid; justify-items: center; gap: var(--space-4); }
+.humeur-vote .jauge { width: min(100%, 12rem); }
+.niveaux { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); width: 100%; }
+.niveaux .btn { min-height: 56px; padding: 0; font-size: 28px; }
+.niveaux [aria-pressed="true"] { border-color: var(--laiton); background: var(--laiton); color: var(--on-laiton); }
 .discret { margin-top: var(--space-6); color: var(--ink-muted); }
 
 @media (max-width: 34rem) {
@@ -192,7 +218,8 @@ main > .vote { max-width: 46rem; padding-block: var(--space-2) var(--space-8); }
 }
 @media (min-width: 48rem) {
   .invitation { grid-template-columns: 17rem 1fr; align-items: center; }
+  .humeur-resultats { grid-template-columns: 14rem 1fr; align-items: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .piste::before, .choix button { transition: none; }
+  .piste::before, .tube::before, .choix button { transition: none; }
 }

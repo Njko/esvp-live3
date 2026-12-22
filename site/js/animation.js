@@ -4,9 +4,12 @@ import { annoncer, dessinerQr, esc, garderEcranAllume, laisserEcranDormir } from
 import { t } from "./i18n.js";
 import { animer as animerP2p, rejoindreTrystero } from "./liaison-p2p.js";
 import { animer as animerServeur } from "./liaison-serveur.js";
-import { PARTICIPANTS_MAX_P2P } from "./mode.js";
-import { ENTETES_CSV, exporterCsv, nomFichierCsv, PROFILS, total } from "./session.js";
+import { ADRESSES, PARTICIPANTS_MAX_P2P } from "./mode.js";
+import { RESULTATS } from "./resultats.js";
+import { compter, lireOutil, total } from "./session.js";
 import { ecrire, effacer, lire } from "./stockage.js";
+
+const COURBE_MS = 15000;
 
 const pluriel = (cle, n) => t(`animation.${cle}${n > 1 ? "Plusieurs" : "Un"}`, { n });
 
@@ -34,13 +37,15 @@ async function prendreVerrou(code, surAttente, signal) {
 
 export function ecranAnimation(racine, { mode, code }) {
   if (!lire(`anim:${code}`)) {
-    racine.innerHTML = `<section class="etroit"><h1>${t("animation.absente")}</h1><p>${t("animation.absenteAide")}</p><p><a class="btn btn-laiton" href="#/esvp">${t("animation.retour")}</a></p></section>`;
+    racine.innerHTML = `<section class="etroit"><h1>${t("animation.absente")}</h1><p>${t("animation.absenteAide")}</p><p><a class="btn btn-laiton" href="#/">${t("vote.accueil")}</a></p></section>`;
     return {};
   }
   const depart = new AbortController(); // l'écran a été quitté
   let liaison = null;
   let liberer = null;
   let session = null;
+  let outil = null;
+  let minuteur = null;
   let echecSauvegarde = false;
   let echecLiaison = false;
   let redessiner = () => {}; // après un changement de langue, sans couper la liaison
@@ -60,14 +65,17 @@ export function ecranAnimation(racine, { mode, code }) {
       return; // écran quitté pendant l'attente
     }
     session = lire(`anim:${code}`); // relue : un autre onglet a pu la modifier
-    if (!session) return void (location.hash = "#/esvp");
+    if (!session) return void (location.hash = "#/");
+    outil = lireOutil(session.outil);
     redessiner = () => {
       dessiner();
       actualiser();
     };
-    dessiner();
+    redessiner();
     garderEcranAllume();
     document.addEventListener("visibilitychange", surRetour);
+    window.addEventListener("resize", actualiser);
+    minuteur = setInterval(actualiser, COURBE_MS); // sans vote, seul le temps avance sur la courbe
     try {
       if (mode === "p2p") {
         const rejoindre = await rejoindreTrystero(code);
@@ -108,12 +116,10 @@ export function ecranAnimation(racine, { mode, code }) {
         <div class="plaque resultats">
           <div class="plaque-tete">
             <h2>${t("animation.resultats")}</h2>
-            <button type="button" class="btn" id="masquer" aria-expanded="true" aria-controls="barres">${t("animation.masquer")}</button>
+            <button type="button" class="btn" id="masquer" aria-expanded="true" aria-controls="details">${t("animation.masquer")}</button>
           </div>
           <p id="total"></p>
-          <ul class="barres" id="barres">
-            ${PROFILS.map((p) => `<li class="barre-vote" data-profil="${p}"><strong>${t(`esvp.${p}.nom`)}</strong><span class="creux piste" aria-hidden="true"></span><span class="nombre">0</span></li>`).join("")}
-          </ul>
+          <div id="details">${RESULTATS[outil].html()}</div>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-laiton" id="exporter">${t("animation.exporter")}</button>
@@ -131,12 +137,13 @@ export function ecranAnimation(racine, { mode, code }) {
       </section>`;
     dessinerQr(racine.querySelector("#qr"), adresse);
 
-    const barres = racine.querySelector("#barres");
+    const details = racine.querySelector("#details");
     const boutonMasquer = racine.querySelector("#masquer");
     boutonMasquer.addEventListener("click", () => {
-      barres.hidden = !barres.hidden;
-      boutonMasquer.setAttribute("aria-expanded", String(!barres.hidden));
-      boutonMasquer.textContent = t(barres.hidden ? "animation.montrer" : "animation.masquer");
+      details.hidden = !details.hidden;
+      boutonMasquer.setAttribute("aria-expanded", String(!details.hidden));
+      boutonMasquer.textContent = t(details.hidden ? "animation.montrer" : "animation.masquer");
+      actualiser();
     });
     racine.querySelector("#copier").addEventListener("click", async (e) => {
       try {
@@ -156,18 +163,18 @@ export function ecranAnimation(racine, { mode, code }) {
     racine.querySelector("#confirmer").addEventListener("click", supprimer);
   }
 
-  const resultats = () => liaison?.resultats() ?? Object.fromEntries(PROFILS.map((p) => [p, 0]));
+  /** Résultats de la liaison ou, le temps qu'elle s'ouvre, ceux gardés sur cet appareil. */
+  const donnees = () => ({
+    totaux: liaison?.resultats() ?? compter((session.participants ?? []).map((p) => p.vote), outil),
+    historique: liaison?.historique() ?? session.historique ?? [],
+  });
 
   /** Met à jour les nombres sans redessiner l'écran : focus et boîte de dialogue restent en place. */
   function actualiser() {
     if (depart.signal.aborted) return;
-    const totaux = resultats();
-    const votes = total(totaux);
-    for (const ligne of racine.querySelectorAll(".barre-vote")) {
-      const n = totaux[ligne.dataset.profil];
-      ligne.querySelector(".nombre").textContent = n;
-      ligne.style.setProperty("--part", votes ? n / votes : 0);
-    }
+    const actuelles = donnees();
+    const votes = total(actuelles.totaux);
+    RESULTATS[outil].actualiser(racine.querySelector("#details"), actuelles);
     const relies = liaison?.relies() ?? null;
     racine.querySelector("#total").textContent =
       pluriel("votes", votes) + (relies === null ? "" : ` ${pluriel("relies", relies)}`);
@@ -187,10 +194,9 @@ export function ecranAnimation(racine, { mode, code }) {
   }
 
   function telechargerCsv() {
-    const entetes = Object.fromEntries(Object.keys(ENTETES_CSV).map((k) => [k, t(`csv.${k}`)]));
-    const contenu = exporterCsv({ nom: session.nom, totaux: resultats() }, entetes, (p) => t(`esvp.${p}.nom`));
+    const { fichier, contenu } = RESULTATS[outil].csv(session.nom, donnees());
     const url = URL.createObjectURL(new Blob([contenu], { type: "text/csv;charset=utf-8" }));
-    Object.assign(document.createElement("a"), { href: url, download: nomFichierCsv(session.nom) }).click();
+    Object.assign(document.createElement("a"), { href: url, download: fichier }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
@@ -199,7 +205,7 @@ export function ecranAnimation(racine, { mode, code }) {
     try {
       await liaison?.supprimer();
       effacer(`anim:${code}`);
-      location.hash = "#/esvp";
+      location.hash = ADRESSES[outil];
     } catch {
       e.target.disabled = false;
       racine.querySelector("#erreur-suppression").textContent = t("animation.erreurSuppression");
@@ -208,9 +214,11 @@ export function ecranAnimation(racine, { mode, code }) {
 
   function fermer() {
     depart.abort();
+    clearInterval(minuteur);
     liaison?.fermer();
     liberer?.();
     document.removeEventListener("visibilitychange", surRetour);
+    window.removeEventListener("resize", actualiser);
     laisserEcranDormir();
   }
 

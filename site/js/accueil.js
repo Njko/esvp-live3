@@ -2,23 +2,14 @@
 
 import { t } from "./i18n.js";
 import { brancherRejoindre, formulaireRejoindre } from "./creation.js";
-import { PARTICIPANTS_MAX_P2P } from "./mode.js";
+import { ADRESSES, PARTICIPANTS_MAX_P2P } from "./mode.js";
 import { manometre } from "./outils-ecran.js";
 import { PROFILS } from "./session.js";
 
 const DEPOT = "https://github.com/Njko/esvp-live3";
 const CRITERES = ["usage", "taille", "votes", "page", "reseau"];
 
-// Adresse de chaque outil selon le mode ; absente tant que l'outil n'y est pas disponible.
-const OUTILS = {
-  p2p: { esvp: "#/esvp" },
-  serveur: { esvp: "#/esvp", humeur: "mood-swing" },
-};
-
-const acces = (mode, outil, style = "") =>
-  OUTILS[mode][outil]
-    ? `<a class="btn ${style}" href="${OUTILS[mode][outil]}">${t(`${outil}.ouvrir`)}</a>`
-    : `<p class="bientot">${t("accueil.bientot")}</p>`;
+const acces = (outil) => `<a class="btn btn-laiton" href="${ADRESSES[outil]}">${t(`${outil}.ouvrir`)}</a>`;
 
 function comparaison(mode) {
   const entete = (m) =>
@@ -49,7 +40,7 @@ export function vueAccueil(mode) {
         <ul class="fiche" aria-label="${t("esvp.profils")}">
           ${PROFILS.map((p) => `<li><strong>${t(`esvp.${p}.nom`)}</strong> <span>${t(`esvp.${p}.phrase`)}</span></li>`).join("")}
         </ul>
-        <div class="outil-pied">${acces(mode, "esvp", "btn-laiton")}</div>
+        <div class="outil-pied">${acces("esvp")}</div>
       </article>
 
       <article class="plaque outil" aria-labelledby="titre-humeur">
@@ -59,7 +50,7 @@ export function vueAccueil(mode) {
           ${manometre({ valeur: 7, min: 1, max: 10, libelle: t("humeur.echelle") })}
           <p class="bornes"><span>1 : ${t("humeur.bas")}</span><span>10 : ${t("humeur.haut")}</span></p>
         </div>
-        <div class="outil-pied">${acces(mode, "humeur")}</div>
+        <div class="outil-pied">${acces("humeur")}</div>
       </article>
     </section>
 

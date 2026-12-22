@@ -12,3 +12,6 @@ export function lireMode(page = document) {
   const valeur = page.querySelector('meta[name="esvp-mode"]')?.getAttribute("content");
   return MODES.includes(valeur) ? valeur : "p2p";
 }
+
+/** Écran de création de chaque outil. */
+export const ADRESSES = { esvp: "#/esvp", humeur: "#/mood-swing" };

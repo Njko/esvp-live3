@@ -25,11 +25,15 @@ const point = (rayon, angle) => {
   const a = ((angle - 90) * Math.PI) / 180;
   return [50 + rayon * Math.cos(a), 50 + rayon * Math.sin(a)].map((v) => v.toFixed(2));
 };
-/** Manomètre (SVG) : une graduation chiffrée par valeur entière, l'aiguille sur la valeur. */
-export function manometre({ valeur, min, max, libelle }) {
-  const angle = (v) => -135 + (270 * (v - min)) / (max - min);
+const angleJauge = (v, min, max) => -135 + (270 * (v - min)) / (max - min);
+
+/**
+ * Manomètre (SVG) : une graduation chiffrée par valeur entière. Avec « reglable », l'aiguille et la valeur
+ * affichée se règlent ensuite par reglerManometre ; l'aiguille est absente tant qu'il n'y a rien à montrer.
+ */
+export function manometre({ valeur = null, min, max, libelle, reglable = false }) {
   const traits = Array.from({ length: max - min + 1 }, (_, i) => {
-    const a = angle(min + i);
+    const a = angleJauge(min + i, min, max);
     const [x1, y1] = point(38, a);
     const [x2, y2] = point(34, a);
     const [x, y] = point(27, a);
@@ -37,12 +41,21 @@ export function manometre({ valeur, min, max, libelle }) {
   }).join("");
   const [debutX, debutY] = point(38, -135);
   const [finX, finY] = point(38, 135);
-  const [x, y] = point(20, angle(valeur));
-  return `<svg class="jauge" viewBox="0 0 100 100" role="img" aria-label="${esc(libelle)}">
+  return `<svg class="jauge${reglable ? " reglable" : ""}" viewBox="0 0 100 100" role="img" aria-label="${esc(libelle)}" data-min="${min}" data-max="${max}">
     <circle class="jauge-cerclage" cx="50" cy="50" r="46"/><circle class="jauge-cadran" cx="50" cy="50" r="42"/>
     <path class="jauge-piste" d="M${debutX} ${debutY} A38 38 0 1 1 ${finX} ${finY}"/>${traits}
-    <line class="jauge-aiguille" x1="50" y1="50" x2="${x}" y2="${y}"/><circle class="jauge-axe" cx="50" cy="50" r="4"/>
+    <line class="jauge-aiguille" x1="50" y1="50" x2="50" y2="30" ${valeur === null ? "" : `transform="rotate(${angleJauge(valeur, min, max)} 50 50)"`}/><circle class="jauge-axe" cx="50" cy="50" r="4"/>
+    ${reglable ? '<text class="jauge-valeur" x="50" y="78"></text>' : ""}
   </svg>`;
+}
+
+/** Règle un manomètre ; valeur null : rien à montrer, l'aiguille disparaît. */
+export function reglerManometre(svg, valeur, affiche, libelle) {
+  const { min, max } = svg.dataset;
+  svg.classList.toggle("vide", valeur === null);
+  svg.style.setProperty("--angle", `${angleJauge(valeur ?? Number(min), Number(min), Number(max))}deg`);
+  svg.querySelector(".jauge-valeur").textContent = affiche;
+  svg.setAttribute("aria-label", valeur === null ? libelle : `${libelle} : ${affiche} / ${max}`);
 }
 
 let bibliothequeQr = null;

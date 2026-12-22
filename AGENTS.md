@@ -9,9 +9,10 @@ Deux outils de vote pour ateliers (ESVP Live, Mood Swing), utilisables en pair-�
 | `site/` | Site statique commun aux deux modes : HTML, CSS et modules ES, sans étape de build |
 | `site/js/app.js` | Point d'entrée et routeur (fragment d'URL `#/…`) |
 | `site/js/mode.js` | Mode lu dans la balise `esvp-mode` (`p2p` ou `serveur`) |
-| `site/js/session.js` | Règles d'une session ESVP (codes, décompte, CSV), partagées avec le serveur |
+| `site/js/session.js`, `humeur.js` | Règles communes (codes, décompte, CSV) et règles de Mood Swing (moyenne, relevés), partagées avec le serveur |
 | `site/js/liaison-p2p.js`, `liaison-serveur.js` | Un module par mode, mêmes objets `animer` et `participer` : les écrans ne changent pas |
 | `site/js/creation.js`, `animation.js`, `vote.js` | Écrans : créer ou rejoindre, animateur, participant |
+| `site/js/resultats.js`, `vote-outils.js` | Ce qui diffère entre ESVP Live et Mood Swing : résultats de l'animateur, boutons de vote |
 | `site/js/relais.js`, `turn.js` | Relais publics et TURN du pair-à-pair, repris dans la CSP |
 | `site/vendor/` | Bibliothèques copiées telles quelles : Trystero (WebRTC) et QR code |
 | `site/js/textes/` | Textes français et anglais, mêmes clés dans les deux fichiers |
@@ -20,7 +21,6 @@ Deux outils de vote pour ateliers (ESVP Live, Mood Swing), utilisables en pair-�
 | `site/sw.js` | Service worker : réseau d'abord, cache en secours, détection des nouvelles versions |
 | `serveur/app.js` | Application Express : API, documentation Swagger, site en mode serveur |
 | `server.js` | Démarrage d'une instance (HTTP, HTTPS) |
-| `anciens-ecrans/` | Écrans d'origine, servis en mode serveur jusqu'à la migration de chaque outil |
 | `tests/` | Tests `node --test` |
 
 ## Règles

@@ -8,10 +8,11 @@ export default {
   accueil: {
     titre: "What frame of mind is your group in?",
     intro: "Two anonymous votes for your workshops and retrospectives. Participants answer on their phones, you see the group’s result.",
-    bientot: "Not available on this site yet. The migration is in progress.",
   },
   esvp: {
     nom: "ESVP Live",
+    question: "Which profile fits you today?",
+    choisir: "Tap a profile to vote. You can change your mind.",
     moment: "At the start",
     description: "Run it at the start of a workshop. Everyone picks the profile that fits them today, and you adapt your facilitation.",
     ouvrir: "Open ESVP Live",
@@ -23,6 +24,14 @@ export default {
   },
   humeur: {
     nom: "Mood Swing",
+    question: "What is your mood right now?",
+    choisir: "Tap a score from 1 to 10. Vote again whenever your mood changes.",
+    moyenne: "Group average",
+    repartition: "Vote distribution",
+    niveau: "Score {{n}}",
+    evolution: "Average over time",
+    courbeLue: "Average of {{debut}} at {{heure}}, {{fin}} now",
+    sansCourbe: "The curve will start with the first vote.",
     moment: "During the workshop",
     description: "Keep it open during the workshop. Everyone rates their mood from 1 to 10 and can change their mind: you see the energy rise or drop.",
     ouvrir: "Open Mood Swing",
@@ -32,7 +41,7 @@ export default {
   },
   rejoindre: {
     titre: "Join a session",
-    code: "ESVP Live session code",
+    code: "Session code",
     bouton: "Join",
     erreur: "This code is not valid. It has 6 letters or digits, for example K7PX4M.",
   },
@@ -54,7 +63,6 @@ export default {
   animation: {
     absente: "This session is not on this device",
     absenteAide: "A session can only be run from the browser where it was created.",
-    retour: "Create a session",
     dejaOuverte: "Session already open in another tab",
     dejaOuverteAide: "Carry on in the other tab. If you close it, the session will appear here.",
     rejoindre: "To take part",
@@ -84,8 +92,6 @@ export default {
   },
   vote: {
     choix: "Your vote",
-    question: "Which profile fits you today?",
-    choisir: "Tap a profile to vote. You can change your mind.",
     envoi: "Sending your vote…",
     recu: "Vote counted at {{heure}}",
     attente: "The facilitator cannot be reached. Keep this page open, your vote will be sent as soon as they are back.",
@@ -108,7 +114,7 @@ export default {
     echecTitre: "The connection could not start",
     echecTexte: "Check your connection, then reload the page.",
   },
-  csv: { nom: "Session", date: "Date", heure: "Time", participants: "Number of votes", profil: "Profile", votes: "Votes" },
+  csv: { niveau: "Score", moyenne: "Average", instant: "Reading", nombre: "Number of votes", nom: "Session", date: "Date", heure: "Time", participants: "Number of votes", profil: "Profile", votes: "Votes" },
   modes: {
     titre: "Two ways to use it",
     critere: "Criterion",

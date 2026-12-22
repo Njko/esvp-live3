@@ -7,11 +7,11 @@ import { nouveauJeton, total } from "../site/js/session.js";
 const calme = () => new Promise((ok) => setTimeout(ok, 15));
 
 /** Un atelier : ce que chaque appareil enregistre survit à la fermeture de sa page. */
-function atelier(t, { max } = {}) {
+function atelier(t, { max, outil = "esvp" } = {}) {
   const client = fauxReseau();
   const ouverts = [];
   t.after(() => ouverts.forEach((l) => l.fermer()));
-  const disque = { session: JSON.stringify(nouvelleSession("K7PX4M", "Atelier")) };
+  const disque = { session: JSON.stringify(nouvelleSession("K7PX4M", "Atelier", outil)) };
   return {
     disque,
     animateur() {
@@ -128,7 +128,7 @@ test("suppression : les téléphones reliés l'apprennent", async (t) => {
 
 test("messages mal formés ou d'un faux animateur : ignorés", async (t) => {
   const client = fauxReseau();
-  const session = nouvelleSession("K7PX4M", "Atelier");
+  const session = nouvelleSession("K7PX4M", "Atelier", "esvp");
   const animateur = animer({ rejoindre: client(), session, sauver() {} });
   const intrus = client()("accueil");
   const bonjour = intrus.makeAction("bonjour");
@@ -143,4 +143,24 @@ test("messages mal formés ou d'un faux animateur : ignorés", async (t) => {
   assert.equal(session.participants.length, 1);
   assert.equal(profil.hote, session.hote);
   assert.equal(profil.nom, "Atelier");
+});
+
+test("Mood Swing : le téléphone apprend l'outil, l'historique garde chaque changement et survit au rechargement", async (t) => {
+  const a = atelier(t, { outil: "humeur" });
+  const animateur = a.animateur();
+  const [un, deux] = [a.telephone(), a.telephone()];
+  await calme();
+  assert.equal(un.profil.outil, "humeur");
+  for (const [tel, niveau] of [[un, 8], [deux, 3], [un, 5]]) {
+    tel.voter(niveau);
+    await calme();
+  }
+  un.voter("EXPLORER"); // pas un choix de cet outil : ni compté, ni accusé
+  await calme();
+  assert.equal(un.enAttente(), true);
+  animateur.fermer();
+  const retour = a.animateur();
+  assert.equal(total(retour.resultats()), 2);
+  assert.deepEqual(retour.historique().map((h) => total(h.totaux)), [1, 2, 2]);
+  assert.equal(retour.historique().at(-1).totaux[5], 1);
 });

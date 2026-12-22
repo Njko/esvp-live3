@@ -1,6 +1,9 @@
-// Règles d'une session ESVP, communes à la page et au serveur. Module pur, sans accès au navigateur.
+// Règles d'une session (ESVP Live ou Mood Swing), communes à la page et au serveur. Module pur, sans accès au navigateur.
 
 export const PROFILS = ["EXPLORER", "SHOPPER", "VACATIONER", "PRISONER"];
+export const NIVEAUX = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Ce qu'on peut voter avec chaque outil. */
+const CHOIX = { esvp: PROFILS, humeur: NIVEAUX };
 export const NOM_MAX = 60;
 
 // Sans 0/O, 1/I/L : un code se dicte et se tape sans ambiguïté.
@@ -39,21 +42,24 @@ export function nettoyerNom(saisie) {
   return typeof saisie === "string" ? saisie.replace(/\s+/g, " ").trim().slice(0, NOM_MAX).trim() : "";
 }
 
-export const profilValide = (profil) => PROFILS.includes(profil);
+/** Outil annoncé par une session ; ESVP Live pour celles créées avant Mood Swing. */
+export const lireOutil = (outil) => (Object.hasOwn(CHOIX, outil ?? "") ? outil : "esvp");
+
+export const choixValide = (outil, choix) => CHOIX[outil].includes(choix);
 
 /** Note le vote à envoyer dans ce que garde le téléphone ; son numéro sert à reconnaître l'accusé. */
 export function noterVote(profil, choix) {
   profil.envoye = { choix, n: (profil.envoye?.n ?? 0) + 1 };
 }
 
-/** Nombre de votes par profil ; les valeurs inconnues sont ignorées. */
-export function compter(votes) {
-  const totaux = Object.fromEntries(PROFILS.map((p) => [p, 0]));
-  for (const vote of votes) if (profilValide(vote)) totaux[vote] += 1;
+/** Nombre de votes par choix possible ; les valeurs inconnues sont ignorées. */
+export function compter(votes, outil = "esvp") {
+  const totaux = Object.fromEntries(CHOIX[outil].map((c) => [c, 0]));
+  for (const vote of votes) if (choixValide(outil, vote)) totaux[vote] += 1;
   return totaux;
 }
 
-export const total = (totaux) => PROFILS.reduce((somme, p) => somme + (totaux[p] ?? 0), 0);
+export const total = (totaux) => Object.values(totaux).reduce((somme, n) => somme + n, 0);
 
 const deux = (n) => String(n).padStart(2, "0");
 
@@ -66,21 +72,30 @@ function champ(valeur) {
 
 export const ENTETES_CSV = { nom: "Session Title", date: "Date", heure: "Time", participants: "Total Participants", profil: "Profile", votes: "Count" };
 
-/** Résultats au format CSV. entetes et nomProfil permettent de les traduire. */
+const jourCsv = (d) => `${deux(d.getDate())}/${deux(d.getMonth() + 1)}/${d.getFullYear()}`;
+const heureCsv = (d) => `${deux(d.getHours())}:${deux(d.getMinutes())}`;
+export const horodater = (d) => `${jourCsv(d)} ${heureCsv(d)}:${deux(d.getSeconds())}`;
+
+/** Assemble les lignes. La marque d'encodage en tête évite qu'Excel lise mal les accents. */
+export const ecrireCsv = (lignes) => `\ufeff${lignes.map((l) => l.map(champ).join(",")).join("\n")}\n`;
+
+/** Deux premières lignes de chaque export : l'atelier, la date et le nombre de votes. */
+export const enTeteCsv = ({ nom, totaux, date }, entetes) => [
+  [entetes.nom, entetes.date, entetes.heure, entetes.participants],
+  [nom, jourCsv(date), heureCsv(date), total(totaux)],
+];
+
+/** Résultats ESVP au format CSV. entetes et nomProfil permettent de les traduire. */
 export function exporterCsv({ nom, totaux, date = new Date() }, entetes = ENTETES_CSV, nomProfil = (p) => p) {
-  const jour = `${deux(date.getDate())}/${deux(date.getMonth() + 1)}/${date.getFullYear()}`;
-  const lignes = [
-    [entetes.nom, entetes.date, entetes.heure, entetes.participants],
-    [nom, jour, `${deux(date.getHours())}:${deux(date.getMinutes())}`, total(totaux)],
+  return ecrireCsv([
+    ...enTeteCsv({ nom, totaux, date }, entetes),
     [],
     [entetes.profil, entetes.votes],
     ...PROFILS.map((p) => [nomProfil(p), totaux[p] ?? 0]),
-  ];
-  // Marque d'encodage en tête : sans elle, Excel lit mal les accents.
-  return `\ufeff${lignes.map((l) => l.map(champ).join(",")).join("\n")}\n`;
+  ]);
 }
 
-export function nomFichierCsv(nom, date = new Date()) {
+export function nomFichierCsv(nom, date = new Date(), prefixe = "esvp") {
   const base = nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "");
-  return `esvp_${base || "session"}_${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}.csv`;
+  return `${prefixe}_${base || "session"}_${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}.csv`;
 }

@@ -1,6 +1,6 @@
 // Point d'entrée : langue, mode et routeur (fragment d'URL « #/… »).
-//   #/ accueil ; #/esvp créer ou rejoindre ; #/animer/<code> animateur ; #/rejoindre/<code> participant.
-// Un écran est une fonction (racine, { mode, code }) qui se dessine et renvoie, s'il tient une liaison,
+//   #/ accueil ; #/esvp et #/mood-swing créer ou rejoindre ; #/animer/<code> animateur ; #/rejoindre/<code> participant.
+// Un écran est une fonction (racine, { mode, code, outil }) qui se dessine et renvoie, s'il tient une liaison,
 // { fermer, redessiner } : fermer coupe la liaison, redessiner suit un changement de langue sans la couper.
 
 import { ecranAccueil } from "./accueil.js";
@@ -15,6 +15,7 @@ import { ecranVote } from "./vote.js";
 const app = document.getElementById("app");
 const mode = lireMode();
 let ecran = null;
+const OUTILS_PAR_ROUTE = { esvp: "esvp", "mood-swing": "humeur" };
 
 /** Textes de la page fixe (en-tête, bandeau), hors de <main>. */
 function traduirePageFixe() {
@@ -25,9 +26,9 @@ function traduirePageFixe() {
 }
 
 function choisirEcran(route, code) {
-  if (route === "esvp") return ecranCreation;
+  if (Object.hasOwn(OUTILS_PAR_ROUTE, route)) return ecranCreation;
   if (route === "animer" && code) return ecranAnimation;
-  if (route === "rejoindre") return code ? ecranVote : ecranCreation;
+  if (route === "rejoindre") return code ? ecranVote : ecranAccueil;
   return ecranAccueil;
 }
 
@@ -36,7 +37,7 @@ function afficherEcran() {
   const code = lireCode(parametre);
   ecran?.fermer?.();
   app.replaceChildren();
-  ecran = choisirEcran(route, code)(app, { mode, code });
+  ecran = choisirEcran(route, code)(app, { mode, code, outil: OUTILS_PAR_ROUTE[route] });
 }
 
 document.querySelector(".langues").addEventListener("click", (e) => {
