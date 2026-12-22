@@ -14,7 +14,7 @@ export const formulaireRejoindre = () => `
     <label for="code">${t("rejoindre.code")}</label>
     <div class="ligne">
       <input id="code" class="champ-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="erreur-code">
-      <button class="btn btn-contour" id="btn-rejoindre">${t("rejoindre.bouton")}</button>
+      <button class="btn" id="btn-rejoindre">${t("rejoindre.bouton")}</button>
     </div>
     <p class="erreur" id="erreur-code" role="alert"></p>
   </form>`;
@@ -39,25 +39,27 @@ export function ecranCreation(racine, { mode }) {
   racine.innerHTML = `
     <section class="etroit">
       <h1>${t("esvp.nom")}</h1>
-      <form class="formulaire" id="creer" novalidate>
-        <h2>${t("creation.titre")}</h2>
+      <form class="plaque formulaire" id="creer" novalidate>
+        <div class="plaque-tete"><h2>${t("creation.titre")}</h2></div>
         <label for="nom">${t("creation.nom")}</label>
         <input id="nom" maxlength="${NOM_MAX}" autocomplete="off" aria-describedby="erreur-nom">
         <p class="erreur" id="erreur-nom" role="alert"></p>
-        <div class="avertissement">
+        <div class="creux avertissement">
           <h3>${t("creation.avant")}</h3>
           <ul>${avertissements.map((a) => `<li>${a}</li>`).join("")}</ul>
         </div>
-        <button class="btn" id="btn-creer">${t("creation.bouton")}</button>
+        <button class="btn btn-laiton" id="btn-creer">${t("creation.bouton")}</button>
       </form>
       ${
         sessions.length
-          ? `<div class="formulaire"><h2>${t("creation.reprendre")}</h2>
+          ? `<div class="plaque"><div class="plaque-tete"><h2>${t("creation.reprendre")}</h2></div>
              <ul class="sessions">${sessions.map((s) => `<li><a href="#/animer/${esc(s.code)}">${esc(s.nom)}</a> <span>${esc(s.code)}</span></li>`).join("")}</ul></div>`
           : ""
       }
-      <h2>${t("rejoindre.titre")}</h2>
-      ${formulaireRejoindre()}
+      <div class="plaque">
+        <div class="plaque-tete"><h2>${t("rejoindre.titre")}</h2></div>
+        ${formulaireRejoindre()}
+      </div>
     </section>`;
   brancherRejoindre(racine);
 

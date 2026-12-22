@@ -21,6 +21,30 @@ export function signalerErreur(champ, texte) {
   champ.focus();
 }
 
+const point = (rayon, angle) => {
+  const a = ((angle - 90) * Math.PI) / 180;
+  return [50 + rayon * Math.cos(a), 50 + rayon * Math.sin(a)].map((v) => v.toFixed(2));
+};
+/** Manomètre (SVG) : une graduation chiffrée par valeur entière, l'aiguille sur la valeur. */
+export function manometre({ valeur, min, max, libelle }) {
+  const angle = (v) => -135 + (270 * (v - min)) / (max - min);
+  const traits = Array.from({ length: max - min + 1 }, (_, i) => {
+    const a = angle(min + i);
+    const [x1, y1] = point(38, a);
+    const [x2, y2] = point(34, a);
+    const [x, y] = point(27, a);
+    return `<line class="jauge-trait" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><text x="${x}" y="${y}">${min + i}</text>`;
+  }).join("");
+  const [debutX, debutY] = point(38, -135);
+  const [finX, finY] = point(38, 135);
+  const [x, y] = point(20, angle(valeur));
+  return `<svg class="jauge" viewBox="0 0 100 100" role="img" aria-label="${esc(libelle)}">
+    <circle class="jauge-cerclage" cx="50" cy="50" r="46"/><circle class="jauge-cadran" cx="50" cy="50" r="42"/>
+    <path class="jauge-piste" d="M${debutX} ${debutY} A38 38 0 1 1 ${finX} ${finY}"/>${traits}
+    <line class="jauge-aiguille" x1="50" y1="50" x2="${x}" y2="${y}"/><circle class="jauge-axe" cx="50" cy="50" r="4"/>
+  </svg>`;
+}
+
 let bibliothequeQr = null;
 function chargerQr() {
   return (bibliothequeQr ??= new Promise((ok, ko) => {
@@ -39,7 +63,7 @@ export async function dessinerQr(zone, adresse) {
     const qr = window.qrcode(0, "M");
     qr.addData(adresse);
     qr.make();
-    zone.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    zone.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
   } catch {
     zone.textContent = t("animation.qrAbsent");
   }

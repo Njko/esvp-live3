@@ -48,7 +48,7 @@ export function ecranVote(racine, { mode, code }) {
     return `<section class="etroit message" data-vue="${cleMessage}">
         <h1>${t(`vote.${cleMessage}Titre`)}</h1>
         <p>${t(`vote.${cleMessage}Texte`, { code: esc(code) })}</p>
-        ${s === "recherche" && !lente ? "" : `<p><a class="btn" href="#/">${t("vote.accueil")}</a></p>`}
+        ${s === "recherche" && !lente ? "" : `<p><a class="btn btn-laiton" href="#/">${t("vote.accueil")}</a></p>`}
       </section>`;
   }
 
@@ -57,8 +57,8 @@ export function ecranVote(racine, { mode, code }) {
       <p class="nom-session">${esc(profil.nom)}</p>
       <h1>${t("vote.question")}</h1>
       <div class="etat-vote" id="etat-vote"></div>
-      <div class="profils choix" role="group" aria-label="${t("esvp.profils")}">
-        ${PROFILS.map((p) => `<button type="button" class="profil profil-${p.toLowerCase()}" data-choix="${p}"><strong>${t(`esvp.${p}.nom`)}</strong> <span>${t(`esvp.${p}.phrase`)}</span></button>`).join("")}
+      <div class="choix" role="group" aria-label="${t("esvp.profils")}">
+        ${PROFILS.map((p) => `<button type="button" class="plaque" data-choix="${p}"><strong>${t(`esvp.${p}.nom`)}</strong> <span class="phrase">${t(`esvp.${p}.phrase`)}</span><span class="etiquette">${t("vote.choix")}</span></button>`).join("")}
       </div>
       <p class="discret">${t("vote.anonyme")}</p>
     </section>`;

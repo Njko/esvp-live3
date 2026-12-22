@@ -34,7 +34,7 @@ async function prendreVerrou(code, surAttente, signal) {
 
 export function ecranAnimation(racine, { mode, code }) {
   if (!lire(`anim:${code}`)) {
-    racine.innerHTML = `<section class="etroit"><h1>${t("animation.absente")}</h1><p>${t("animation.absenteAide")}</p><p><a class="btn" href="#/esvp">${t("animation.retour")}</a></p></section>`;
+    racine.innerHTML = `<section class="etroit"><h1>${t("animation.absente")}</h1><p>${t("animation.absenteAide")}</p><p><a class="btn btn-laiton" href="#/esvp">${t("animation.retour")}</a></p></section>`;
     return {};
   }
   const depart = new AbortController(); // l'écran a été quitté
@@ -96,35 +96,35 @@ export function ecranAnimation(racine, { mode, code }) {
       <section class="animation">
         <h1 class="titre-session">${esc(session.nom)}</h1>
         <div class="alerte" id="alerte" role="alert" hidden></div>
-        <div class="invitation">
+        <div class="plaque invitation">
           <div class="qr" id="qr" role="img" aria-label="${t("animation.qr")}"></div>
           <div>
             <h2>${t("animation.rejoindre")}</h2>
             <p>${t("animation.consigne", { adresse: esc(location.host + location.pathname) })}</p>
-            <p class="code">${esc(code)}</p>
-            <button type="button" class="btn btn-contour" id="copier">${t("animation.copier")}</button>
+            <p class="creux code">${esc(code)}</p>
+            <button type="button" class="btn" id="copier">${t("animation.copier")}</button>
           </div>
         </div>
-        <div class="resultats">
-          <div class="resultats-entete">
+        <div class="plaque resultats">
+          <div class="plaque-tete">
             <h2>${t("animation.resultats")}</h2>
-            <button type="button" class="btn btn-contour" id="masquer" aria-expanded="true" aria-controls="barres">${t("animation.masquer")}</button>
+            <button type="button" class="btn" id="masquer" aria-expanded="true" aria-controls="barres">${t("animation.masquer")}</button>
           </div>
           <p id="total"></p>
           <ul class="barres" id="barres">
-            ${PROFILS.map((p) => `<li class="barre-vote profil-${p.toLowerCase()}" data-profil="${p}"><strong>${t(`esvp.${p}.nom`)}</strong><span class="nombre">0</span></li>`).join("")}
+            ${PROFILS.map((p) => `<li class="barre-vote" data-profil="${p}"><strong>${t(`esvp.${p}.nom`)}</strong><span class="creux piste" aria-hidden="true"></span><span class="nombre">0</span></li>`).join("")}
           </ul>
         </div>
         <div class="actions">
-          <button type="button" class="btn" id="exporter">${t("animation.exporter")}</button>
-          <button type="button" class="btn btn-contour" id="supprimer">${t("animation.supprimer")}</button>
+          <button type="button" class="btn btn-laiton" id="exporter">${t("animation.exporter")}</button>
+          <button type="button" class="btn" id="supprimer">${t("animation.supprimer")}</button>
         </div>
-        <dialog id="confirmation" aria-labelledby="confirmation-titre">
+        <dialog class="plaque" id="confirmation" aria-labelledby="confirmation-titre">
           <h2 id="confirmation-titre">${t("animation.confirmerTitre")}</h2>
           <p>${t("animation.confirmerTexte")}</p>
           <p class="erreur" id="erreur-suppression" role="alert"></p>
           <div class="actions">
-            <button type="button" class="btn btn-contour" id="annuler" autofocus>${t("animation.annuler")}</button>
+            <button type="button" class="btn btn-ghost" id="annuler" autofocus>${t("animation.annuler")}</button>
             <button type="button" class="btn btn-danger" id="confirmer">${t("animation.supprimer")}</button>
           </div>
         </dialog>

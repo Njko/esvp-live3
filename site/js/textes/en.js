@@ -12,6 +12,7 @@ export default {
   },
   esvp: {
     nom: "ESVP Live",
+    moment: "At the start",
     description: "Run it at the start of a workshop. Everyone picks the profile that fits them today, and you adapt your facilitation.",
     ouvrir: "Open ESVP Live",
     profils: "The four profiles",
@@ -22,6 +23,7 @@ export default {
   },
   humeur: {
     nom: "Mood Swing",
+    moment: "During the workshop",
     description: "Keep it open during the workshop. Everyone rates their mood from 1 to 10 and can change their mind: you see the energy rise or drop.",
     ouvrir: "Open Mood Swing",
     echelle: "Mood scale from 1 to 10",
@@ -81,6 +83,7 @@ export default {
     alerteComplet: "The session is full: {{max}} participants, the maximum without a server. Later arrivals cannot vote.",
   },
   vote: {
+    choix: "Your vote",
     question: "Which profile fits you today?",
     choisir: "Tap a profile to vote. You can change your mind.",
     envoi: "Sending your vote…",

@@ -12,6 +12,7 @@ export default {
   },
   esvp: {
     nom: "ESVP Live",
+    moment: "En début d’atelier",
     description: "À lancer en début d’atelier. Chacun choisit le profil qui lui ressemble aujourd’hui, et vous adaptez votre animation.",
     ouvrir: "Ouvrir ESVP Live",
     profils: "Les quatre profils",
@@ -22,6 +23,7 @@ export default {
   },
   humeur: {
     nom: "Mood Swing",
+    moment: "Pendant l’atelier",
     description: "À garder ouvert pendant l’atelier. Chacun note son humeur de 1 à 10 et peut changer d’avis : vous voyez l’énergie monter ou baisser.",
     ouvrir: "Ouvrir Mood Swing",
     echelle: "Échelle d’humeur de 1 à 10",
@@ -81,6 +83,7 @@ export default {
     alerteComplet: "La session est complète : {{max}} participants, le maximum sans serveur. Les suivants ne pourront pas voter.",
   },
   vote: {
+    choix: "Votre vote",
     question: "Quel profil vous ressemble aujourd’hui ?",
     choisir: "Touchez un profil pour voter. Vous pourrez changer d’avis.",
     envoi: "Envoi de votre vote…",

@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ESVP Live &amp; Mood Swing</title>
   <!-- Politique de sécurité : ce site, plus les relais de js/relais.js et le TURN de js/turn.js (tests/csp.test.js). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' wss://relay.primal.net wss://relay.nostr.net wss://relay.snort.social wss://nostr-pub.wellorder.net wss://relay.ditto.pub https://prono-party.metered.live; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' wss://relay.primal.net wss://relay.nostr.net wss://relay.snort.social wss://nostr-pub.wellorder.net wss://relay.ditto.pub https://prono-party.metered.live; font-src 'self'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
   <!-- Mode d'utilisation : « p2p » ici ; une instance (serveur/app.js) la remplace par « serveur ». -->
   <meta name="esvp-mode" content="p2p">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Deux votes anonymes pour vos ateliers et rétrospectives : l'état d'esprit des participants (ESVP) et leur humeur (Mood Swing).">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#1a1714">
   <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/rouage.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="barre">
-    <a class="marque" href="#/"><img src="icons/logo.svg" alt="" width="32" height="32"> ESVP Live &amp; Mood Swing</a>
+    <a class="marque" href="#/">ESVP Live &amp; Mood Swing</a>
     <div class="langues" role="group" data-t-label="langue.choisir">
       <button type="button" data-langue="fr" lang="fr" aria-label="Français">FR</button>
       <button type="button" data-langue="en" lang="en" aria-label="English">EN</button>
@@ -27,8 +28,8 @@
   <div class="maj" id="maj" role="status" hidden>
     <p data-t="maj.texte"></p>
     <div class="maj-actions">
-      <button type="button" class="btn" id="maj-recharger" data-t="maj.recharger"></button>
-      <button type="button" class="btn btn-discret" id="maj-plus-tard" data-t="maj.plusTard"></button>
+      <button type="button" class="btn btn-laiton" id="maj-recharger" data-t="maj.recharger"></button>
+      <button type="button" class="btn btn-ghost" id="maj-plus-tard" data-t="maj.plusTard"></button>
     </div>
   </div>
   <main id="app" tabindex="-1">
