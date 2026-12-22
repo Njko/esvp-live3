@@ -28,6 +28,5 @@ if (certificats) {
         console.log(`HTTPS server is running on port ${HTTPS_PORT} and accessible from all interfaces`);
     });
 } else {
-    console.warn('SSL certificates not found. HTTPS server will not start.');
-    console.warn('See RASPBERRY_PI_DEPLOYMENT.md for instructions on generating SSL certificates.');
+    console.log('No certificate in ssl/: HTTPS is off. See README.md to turn it on.');
 }
