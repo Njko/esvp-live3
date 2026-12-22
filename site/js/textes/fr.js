@@ -96,6 +96,8 @@ export default {
     recu: "Vote pris en compte à {{heure}}",
     attente: "L’animateur n’est pas joignable. Gardez cette page ouverte, votre vote partira dès son retour.",
     attenteSansVote: "L’animateur n’est pas joignable. Vérifiez votre connexion et gardez cette page ouverte.",
+    attenteServeur: "Le serveur ne répond pas. Gardez cette page ouverte, votre vote partira dès son retour.",
+    attenteSansVoteServeur: "Le serveur ne répond pas. Vérifiez votre connexion et gardez cette page ouverte.",
     reconnexion: "Connexion à l’animateur en cours…",
     anonyme: "Votre vote est anonyme. Seul l’animateur voit les résultats du groupe.",
     accueil: "Retour à l’accueil",

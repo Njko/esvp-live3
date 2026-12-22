@@ -96,6 +96,8 @@ export default {
     recu: "Vote counted at {{heure}}",
     attente: "The facilitator cannot be reached. Keep this page open, your vote will be sent as soon as they are back.",
     attenteSansVote: "The facilitator cannot be reached. Check your connection and keep this page open.",
+    attenteServeur: "The server is not responding. Keep this page open, your vote will be sent as soon as it is back.",
+    attenteSansVoteServeur: "The server is not responding. Check your connection and keep this page open.",
     reconnexion: "Connecting to the facilitator…",
     anonyme: "Your vote is anonymous. Only the facilitator sees the group’s results.",
     accueil: "Back to home",

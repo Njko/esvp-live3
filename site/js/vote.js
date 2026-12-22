@@ -80,11 +80,12 @@ export function ecranVote(racine, { mode, code }) {
     VOTES[outil()].regler(racine, choix);
     const enAttente = Boolean(profil.envoye) && profil.envoye.n !== profil.recu?.n;
     const joignable = s === "relie";
+    const suffixe = mode === "p2p" ? "" : "Serveur";
     const [classe, texte] =
-      !choix ? ["", t(joignable ? `${outil()}.choisir` : lente || s === "absent" ? "vote.attenteSansVote" : "vote.reconnexion")]
+      !choix ? ["", t(joignable ? `${outil()}.choisir` : lente || s === "absent" ? `vote.attenteSansVote${suffixe}` : "vote.reconnexion")]
       : !enAttente ? ["pris", t("vote.recu", { heure: heure(profil.recuA) })]
       : joignable ? ["", t("vote.envoi")]
-      : ["attente", t("vote.attente")];
+      : ["attente", t(`vote.attente${suffixe}`)];
     const zone = racine.querySelector("#etat-vote");
     zone.className = `etat-vote ${classe}`;
     zone.textContent = texte;
